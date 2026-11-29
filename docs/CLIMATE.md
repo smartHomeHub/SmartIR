@@ -471,6 +471,7 @@ Contributing to your own code files is welcome. However, we do not accept incomp
 | [1540](../codes/climate/1540.json) | SPIS412L         | Broadlink  |
 | [1541](../codes/climate/1541.json) | ABM859/G         | Broadlink  |
 | [1542](../codes/climate/1542.json) | SPIS412L         | Broadlink  |
+| [1543](../codes/climate/1543.json) | ISH-35XC3 (KK34A-1) | Broadlink  |
 
 #### Tadiran
 | Code                               | Supported Models | Controller |
