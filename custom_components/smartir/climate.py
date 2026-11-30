@@ -18,6 +18,7 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.restore_state import RestoreEntity
 from . import COMPONENT_ABS_DIR, Helper
 from .controller import get_controller
+from .swing import create_swing_strategy
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -92,12 +93,18 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
         _LOGGER.error("The device JSON file is invalid")
         return
 
+    try:
+        swing = create_swing_strategy(device_data)
+    except ValueError as e:
+        _LOGGER.error("The device JSON file is invalid: %s", e)
+        return
+
     async_add_entities([SmartIRClimate(
-        hass, config, device_data
+        hass, config, device_data, swing
     )])
 
 class SmartIRClimate(ClimateEntity, RestoreEntity):
-    def __init__(self, hass, config, device_data):
+    def __init__(self, hass, config, device_data, swing):
         _LOGGER.debug(f"SmartIRClimate init started for device {config.get(CONF_NAME)} supported models {device_data['supportedModels']}")
         self.hass = hass
         self._unique_id = config.get(CONF_UNIQUE_ID)
@@ -122,13 +129,11 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
 
         self._operation_modes = [HVACMode.OFF] + valid_hvac_modes
         self._fan_modes = device_data['fanModes']
-        self._swing_modes = device_data.get('swingModes')
         self._commands = device_data['commands']
 
         self._target_temperature = self._min_temperature
         self._hvac_mode = HVACMode.OFF
         self._current_fan_mode = self._fan_modes[0]
-        self._current_swing_mode = None
         self._last_on_operation = None
 
         self._current_temperature = None
@@ -138,12 +143,10 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
         
         #Supported features
         self._support_flags = SUPPORT_FLAGS
-        self._support_swing = False
+        self._swing = swing
 
-        if self._swing_modes:
+        if self._swing.modes:
             self._support_flags = self._support_flags | ClimateEntityFeature.SWING_MODE
-            self._current_swing_mode = self._swing_modes[0]
-            self._support_swing = True
 
         self._temp_lock = asyncio.Lock()
         self._on_by_remote = False
@@ -166,8 +169,9 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
         if last_state is not None:
             self._hvac_mode = last_state.state
             self._current_fan_mode = last_state.attributes['fan_mode']
-            self._current_swing_mode = last_state.attributes.get('swing_mode')
             self._target_temperature = last_state.attributes['temperature']
+            self._swing.restore(last_state.attributes.get('swing_mode'),
+                                self._hvac_mode != HVACMode.OFF)
 
             if 'last_on_operation' in last_state.attributes:
                 self._last_on_operation = last_state.attributes['last_on_operation']
@@ -262,12 +266,12 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
     @property
     def swing_modes(self):
         """Return the swing modes currently supported for this device."""
-        return self._swing_modes
+        return self._swing.modes
 
     @property
     def swing_mode(self):
         """Return the current swing mode."""
-        return self._current_swing_mode
+        return self._swing.current
 
     @property
     def current_temperature(self):
@@ -342,7 +346,7 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
 
     async def async_set_swing_mode(self, swing_mode):
         """Set swing mode."""
-        self._current_swing_mode = swing_mode
+        self._swing.select(swing_mode)
 
         if not self._hvac_mode.lower() == HVACMode.OFF:
             await self.send_command()
@@ -365,23 +369,24 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
                 self._on_by_remote = False
                 operation_mode = self._hvac_mode
                 fan_mode = self._current_fan_mode
-                swing_mode = self._current_swing_mode
                 target_temperature = '{0:g}'.format(self._target_temperature)
 
                 if operation_mode.lower() == HVACMode.OFF:
                     await self._controller.send(self._commands['off'])
+                    self._swing.powered_off()
                     return
 
                 if 'on' in self._commands:
                     await self._controller.send(self._commands['on'])
                     await asyncio.sleep(self._delay)
 
-                if self._support_swing == True:
-                    await self._controller.send(
-                        self._commands[operation_mode][fan_mode][swing_mode][target_temperature])
-                else:
-                    await self._controller.send(
-                        self._commands[operation_mode][fan_mode][target_temperature])
+                payloads = self._swing.payloads(
+                    self._commands, operation_mode, fan_mode, target_temperature)
+                for index, payload in enumerate(payloads):
+                    if index > 0:
+                        await asyncio.sleep(self._delay)
+                    await self._controller.send(payload)
+                self._swing.sent()
 
             except Exception as e:
                 _LOGGER.exception(e)
@@ -427,12 +432,14 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
             else:
                 self._hvac_mode = STATE_ON
 
+            self._swing.powered_on_externally()
             self.async_write_ha_state()
 
         if new_state.state == STATE_OFF:
             self._on_by_remote = False
             if self._hvac_mode != HVACMode.OFF:
                 self._hvac_mode = HVACMode.OFF
+            self._swing.powered_off()
             self.async_write_ha_state()
 
     @callback

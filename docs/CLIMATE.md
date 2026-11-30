@@ -19,6 +19,34 @@ _Please note that the device_code field only accepts positive numbers. The .json
 | `power_sensor` | string | optional | *entity_id* for a sensor that monitors whether your device is actually `on` or `off`. This may be a power monitor sensor. (Accepts only on/off states) |
 | `power_sensor_restore_state` | boolean | optional | If `power_sensor` is set, and the device is likely to turn off and back on while still in the set mode (for instance, a minisplit cycling on and off while in heating or cooling mode), setting this to `true` will cause the climate state to update dynamically, following the state of the `power_sensor`. |
 
+## Swing
+Swing support is described in the codebook by a `swing` object whose `type` tells SmartIR how the device handles the vane.
+
+### `absolute`
+The vane position is part of every state command, so the commands tree has a swing level: `commands[mode][fan][swing][temperature]`.
+
+```json
+"swing": { "type": "absolute", "modes": ["off", "vertical", "both"] }
+```
+
+The older `"swingModes": ["off", "vertical", "both"]` is still supported as a short form of the same thing.
+
+### `toggle`
+Some devices have a swing key that flips the vane every time it is pressed, while the state command sent by every other key does not include the vane. The commands tree keeps the usual `commands[mode][fan][temperature]` shape and the toggle is stored in the `swing` object:
+
+```json
+"swing": { "type": "toggle", "command": "...", "powerOnMode": "off" }
+```
+
+| Field | Required | Description |
+| ----- | :------: | ----------- |
+| `command` | yes | The swing key command, in the codebook's `commandsEncoding`. |
+| `powerOnMode` | no | `off` or `on`: the vane position the device always starts with when it is switched on. Leave it out if the device keeps the vane position across power cycles. |
+
+SmartIR offers the swing modes `off` and `on`. The device does not report the vane position, so SmartIR keeps track of it: the toggle is sent, after the state command, only when the requested mode differs from the tracked position. A swing change made while the device is off is applied with the next power-on, and a toggle that failed to send is retried with the next command.
+
+With `powerOnMode`, every power cycle brings the tracked position back in sync. If the vane gets out of sync, for example after using the original remote, switching the device off and on again fixes it.
+
 ## Example (using broadlink controller):
 Add a Broadlink RM device named "Bedroom" via config flow (read the [docs](https://www.home-assistant.io/integrations/broadlink/)).
 
