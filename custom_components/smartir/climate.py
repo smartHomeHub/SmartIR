@@ -429,6 +429,11 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
     @property
     def native_target_temperature(self):
         """Return the temperature we try to reach."""
+        if (
+            self._enable_software_auto_range
+            and self._hvac_mode == HVACMode.HEAT_COOL
+        ):
+            return None
         return self._target_temperature
 
     @property
