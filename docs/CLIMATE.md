@@ -154,6 +154,7 @@ Contributing to your own code files is welcome. However, we do not accept incomp
 | [1033](../codes/climate/1033.json) | CS-UZ34VKE                                                        | Broadlink  |
 | [1034](../codes/climate/1034.json) | CS-MKS7NKU<br>CS-MKS9NKU<br>CS-MKS12NKU                         | Broadlink  |
 | [1035](../codes/climate/1035.json) | CW-HU70ZA<br>CW-HU90ZA<br>CW-HU120ZA<br>CW-HU180ZA<br>CW-HU70AA<br>CW-HU90AA<br>CW-HU120AA<br>CW-HU180AA<br>CW-HZ70AA<br>CW-HZ90AA<br>CW-HZ180AA | Broadlink |
+| [1036](../codes/climate/1036.json) | CS-E24DKR<br>CU-E24DKR<br>A75C2616 (Remote) (Ionizer, Powerful & Quiet verified; not exposed in climate schema) | Broadlink |
 
 #### General Electric
 | Code                               | Supported Models                                                                               | Controller |
