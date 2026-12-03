@@ -352,6 +352,7 @@ Contributing to your own code files is welcome. However, we do not accept incomp
 | [1298](../codes/climate/1298.json) | ASTG18LVCB (AR-RAH1E remote)                                            | Broadlink   |
 | [1299](../codes/climate/1299.json) | AR-JE4 (Remote control)                                                 | Broadlink   |
 | [7290](../codes/climate/7290.json) | AR-JE8 (Remote control)                                                 | ESPHome     |
+| [9180](../codes/climate/9180.json) | ASTG18KMTC<br>ASTG22KMTC<br>ASTG24KMTC                                  | Broadlink   |
 
 #### Sharp
 | Code                               | Supported Models | Controller |
