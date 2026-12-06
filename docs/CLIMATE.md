@@ -18,6 +18,7 @@ _Please note that the device_code field only accepts positive numbers. The .json
 | `humidity_sensor` | string | optional | *entity_id* for a humidity sensor |
 | `power_sensor` | string | optional | *entity_id* for a sensor that monitors whether your device is actually `on` or `off`. This may be a power monitor sensor. (Accepts only on/off states) |
 | `power_sensor_restore_state` | boolean | optional | If `power_sensor` is set, and the device is likely to turn off and back on while still in the set mode (for instance, a minisplit cycling on and off while in heating or cooling mode), setting this to `true` will cause the climate state to update dynamically, following the state of the `power_sensor`. |
+| `send_on_command` | boolean | optional | Send the separate `on` command before the mode/fan/temperature command. The default is `true`. Set to `false` for air conditioners whose codes are *stateful* (each packet already carries power, mode, fan and temperature): a preceding `on` packet makes some IR blasters ignore or misapply the state that follows. This only matters for devices whose codebook defines an `on` command. |
 
 ## Example (using broadlink controller):
 Add a Broadlink RM device named "Bedroom" via config flow (read the [docs](https://www.home-assistant.io/integrations/broadlink/)).
