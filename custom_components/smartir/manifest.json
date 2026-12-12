@@ -18,7 +18,9 @@
       "light.py",  
       "controller.py",
       "manifest.json",
-      "services.yaml"
+      "services.yaml",
+      "brand/icon.png",
+      "brand/icon@2x.png"
     ]
   }
 }
