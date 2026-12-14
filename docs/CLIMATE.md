@@ -423,7 +423,7 @@ Contributing to your own code files is welcome. However, we do not accept incomp
 | [1407](../codes/climate/1407.json) | AR##NXWS###      | Broadlink  |
 | [1408](../codes/climate/1408.json) | AR18HSFSAWKNEU Ver.01 (DB93-15169D remote) | Broadlink  |
 | [1409](../codes/climate/1409.json) | AR12NXFPEWQN | Broadlink  |
-| [1410](../codes/climate/1410.json) | RG10A/BGEF (Remote) | Broadlink |
+| [1410](../codes/climate/1410.json) | RG10A/BGEF (Remote)<br>Senville SENA/09HF/IQ | Broadlink |
 | [1411](../codes/climate/1411.json) | ARxxKSF | Broadlink |
 
 #### Sintech
