@@ -1,7 +1,8 @@
 {
   "manufacturer": "Samsung",
   "supportedModels": [
-    "RG10A/BGEF (Remote)"
+    "RG10A/BGEF (Remote)",
+    "Senville SENA/09HF/IQ"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
