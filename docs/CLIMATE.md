@@ -425,6 +425,7 @@ Contributing to your own code files is welcome. However, we do not accept incomp
 | [1409](../codes/climate/1409.json) | AR12NXFPEWQN | Broadlink  |
 | [1410](../codes/climate/1410.json) | RG10A/BGEF (Remote) | Broadlink |
 | [1411](../codes/climate/1411.json) | ARxxKSF | Broadlink |
+| [1413](../codes/climate/1413.json) | Same protocol as 1400 - <b>vertical swing support</b> | Broadlink |
 
 #### Sintech
 | Code                               | Supported Models | Controller |
