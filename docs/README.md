@@ -21,6 +21,8 @@ Don't forget to **star** the repository if you had fun!<br><br>
 
 
 ## Installation
+SmartIR 1.18.3 requires **Home Assistant 2026.11.0 or newer**. This minimum is checked when SmartIR starts. Restart Home Assistant after upgrading SmartIR.
+
 ### *Manual*
 **(1)** Place the `custom_components` folder in your configuration directory (or add its contents to an existing `custom_components` folder).
 It should look similar to this:
