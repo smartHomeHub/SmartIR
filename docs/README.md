@@ -67,6 +67,7 @@ Click on the links below for instructions on how to configure each platform.
 * [Media Player platform](/docs/MEDIA_PLAYER.md)
 * [Fan platform](/docs/FAN.md)
 * [Light platform](/docs/LIGHT.md)
+* [Codebook JSON format](/docs/CODE_FORMAT.md)
 <br><br>
 
 ## See also

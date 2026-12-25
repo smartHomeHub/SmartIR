@@ -3,6 +3,7 @@
 </p>
 
 For this platform to work, we need a .json file containing all the necessary IR commands.
+See the [codebook JSON format](CODE_FORMAT.md#climate) for fields, command nesting and contribution requirements.
 Find your device's brand code [here](CLIMATE.md#available-codes-for-climate-devices) and add the number in the `device_code` field. If your device is not working, you will need to learn your own codes and place the Json file in `smartir/codes/climate` subfolders. [BroadlinkIRTools](https://callumgare.github.io/BroadlinkIRTools/), developed by [Keite Trần](https://github.com/keitetran/BroadlinkIRTools) and maintained in [Callum Gare's fork](https://github.com/callumgare/BroadlinkIRTools), can help you create a code file.
 _Please note that the device_code field only accepts positive numbers. The .json extension is not required._
 
@@ -92,22 +93,30 @@ ESPHome configuration example:
 ```yaml
 esphome:
   name: my_espir
-  platform: ESP8266
+
+esp8266:
   board: esp01_1m
 
 api:
-  services:
-    - service: send_raw_command
+  actions:
+    - action: send_raw_command
       variables:
         command: int[]
       then:
         - remote_transmitter.transmit_raw:
-            code: !lambda 'return command;'
+            carrier_frequency: 38000Hz
+            code: !lambda 'return std::vector<int32_t>(command.begin(), command.end());'
 
 remote_transmitter:
   pin: GPIO14
   carrier_duty_percent: 50%
 ```
+Set `carrier_frequency` to the frequency required by your device's IR protocol;
+38 kHz is a common example, not a universal value. Raw transmission defaults to
+0 Hz without this option. The explicit vector conversion also handles API
+arguments supplied as a FixedVector. See the [ESPHome raw transmitter
+reference](https://esphome.io/components/remote_transmitter/#remote-transmitter-transmit-raw-action).
+
 HA configuration.yaml:
 ```yaml
 smartir:
@@ -122,6 +131,19 @@ climate:
     humidity_sensor: sensor.humidity
     power_sensor: binary_sensor.ac_power
 ```
+
+## Codebook limitations
+
+- [1262](../codes/climate/1262.json) uses 62–86°F temperature keys. Home Assistant
+  must use Fahrenheit for this codebook.
+- [1945](../codes/climate/1945.json) contains Auto fan/static swing captures for
+  fan-only operation. Other fan and swing selections in that mode use those
+  existing captures as fallbacks.
+- [2160](../codes/climate/2160.json) uses temperature-independent fan-only
+  captures. The 16° entry uses the same capture as the existing 17–30° entries.
+- [3380](../codes/climate/3380.json) provides low, mid and high fan-only captures.
+  Auto fan selection in fan-only mode falls back to the low-speed capture.
+  The temperature selector does not change the fan-only command.
 
 ## Available codes for climate devices:
 The following are the code files created by the amazing people in the community. Before you start creating your own code file, try if one of them works for your device. **Please open an issue if your device is working and not included in the supported models.**
@@ -989,6 +1011,7 @@ Contributing to your own code files is welcome. However, we do not accept incomp
 | Code                               | Supported Models | Controller |
 | ---------------------------------- | -----------------| ---------- |
 | [3280](../codes/climate/3280.json) | SGS32H13NE       | Broadlink  |
+| [8800](../codes/climate/8800.json) | SGS32H13NE       | Broadlink  |
 
 ### Parkair
 | Code                               | Supported Models | Controller |
