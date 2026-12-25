@@ -6,10 +6,10 @@
   "codeowners": ["@smartHomeHub"],
   "requirements": ["aiofiles>=0.6.0"],
   "homeassistant": "2026.11.0",
-  "version": "1.18.2",
+  "version": "1.18.3",
   "updater": {
-    "version": "1.18.2",
-    "releaseNotes": "-- Remove unused async_track_state_change",
+    "version": "1.18.3",
+    "releaseNotes": "Home Assistant 2026.11.0 or newer is required and enforced at startup. Fixes Python 3.12+ compatibility, update notifications and deprecated climate temperature properties.",
     "files": [
       "__init__.py",
       "climate.py",

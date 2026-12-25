@@ -34,6 +34,18 @@ class HomeAssistantTest(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(self.hass.async_stop)
 
 
+class ReleaseMetadataTests(unittest.TestCase):
+    def test_release_versions_and_minimum_are_consistent(self):
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads(
+            (root / "custom_components/smartir/manifest.json").read_text(encoding="utf-8")
+        )
+        hacs = json.loads((root / "hacs.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["version"], smartir.VERSION)
+        self.assertEqual(manifest["updater"]["version"], smartir.VERSION)
+        self.assertEqual(manifest["homeassistant"], hacs["homeassistant"])
+
+
 class SetupTests(HomeAssistantTest):
     async def test_unsupported_versions_refuse_setup_even_without_smartir_config(self):
         for version in ("2026.10.4", "2026.11.0b1", "2026.11.0.dev0"):
@@ -60,6 +72,10 @@ class SetupTests(HomeAssistantTest):
 class UpdateTests(HomeAssistantTest):
     async def asyncSetUp(self):
         await super().asyncSetUp()
+        # Keep the synthetic update fixtures independent of the actual release.
+        version_patch = patch.object(smartir, "VERSION", "1.18.2")
+        version_patch.start()
+        self.addCleanup(version_patch.stop)
         self.manifest = {
             "homeassistant": "2026.11.0",
             "updater": {
