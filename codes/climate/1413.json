@@ -1,6 +1,7 @@
 {
   "manufacturer": "Samsung",
   "supportedModels": [
+    "AQV09PSBTNXAZ",
     "AQV12PSBTNXAZ"
   ],
   "supportedController": "Broadlink",
