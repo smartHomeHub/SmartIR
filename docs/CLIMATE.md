@@ -134,6 +134,8 @@ climate:
 
 ## Codebook limitations
 
+- [1071](../codes/climate/1071.json) uses 60–86°F temperature keys. Home Assistant
+  must use Fahrenheit for this codebook.
 - [1262](../codes/climate/1262.json) uses 62–86°F temperature keys. Home Assistant
   must use Fahrenheit for this codebook.
 - [1945](../codes/climate/1945.json) contains Auto fan/static swing captures for
@@ -199,6 +201,7 @@ Contributing to your own code files is welcome. However, we do not accept incomp
 | [1068](../codes/climate/1068.json) | AKB74295303 | Broadlink  |
 | [1069](../codes/climate/1069.json) | AKB74295304 | Broadlink  |
 | [1070](../codes/climate/1070.json) | PC09SQ NSJ | Broadlink  |
+| [1071](../codes/climate/1071.json) | RAC-PD1412CRU<br>PL1215GXR<br>LP1215GXRY7<br>LP1213GXR | Broadlink  |
 | [4060](../codes/climate/4060.json) | G09LH                                                                | Xiaomi     |
 | [7062](../codes/climate/7062.json) | LG InverterV P12RK                                                   | ESPHome     |
 | [7065](../codes/climate/7065.json) | LG080EC<br>LG100EC<br>LG150EC<br>LG200EC                             | ESPHome     |
