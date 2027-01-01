@@ -32,6 +32,7 @@ CONF_TEMPERATURE_SENSOR = 'temperature_sensor'
 CONF_HUMIDITY_SENSOR = 'humidity_sensor'
 CONF_POWER_SENSOR = 'power_sensor'
 CONF_POWER_SENSOR_RESTORE_STATE = 'power_sensor_restore_state'
+CONF_SEND_OFF_BEFORE_ON = 'send_off_before_on'
 
 SUPPORT_FLAGS = (
     ClimateEntityFeature.TURN_OFF |
@@ -49,7 +50,8 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend({
     vol.Optional(CONF_TEMPERATURE_SENSOR): cv.entity_id,
     vol.Optional(CONF_HUMIDITY_SENSOR): cv.entity_id,
     vol.Optional(CONF_POWER_SENSOR): cv.entity_id,
-    vol.Optional(CONF_POWER_SENSOR_RESTORE_STATE, default=False): cv.boolean
+    vol.Optional(CONF_POWER_SENSOR_RESTORE_STATE, default=False): cv.boolean,
+    vol.Optional(CONF_SEND_OFF_BEFORE_ON, default=False): cv.boolean
 })
 
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
@@ -109,6 +111,7 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
         self._humidity_sensor = config.get(CONF_HUMIDITY_SENSOR)
         self._power_sensor = config.get(CONF_POWER_SENSOR)
         self._power_sensor_restore_state = config.get(CONF_POWER_SENSOR_RESTORE_STATE)
+        self._send_off_before_on = config.get(CONF_SEND_OFF_BEFORE_ON)
 
         self._manufacturer = device_data['manufacturer']
         self._supported_models = device_data['supportedModels']
@@ -324,12 +327,13 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
 
     async def async_set_hvac_mode(self, hvac_mode):
         """Set operation mode."""
+        was_off = self._hvac_mode == HVACMode.OFF
         self._hvac_mode = hvac_mode
         
         if not hvac_mode == HVACMode.OFF:
             self._last_on_operation = hvac_mode
 
-        await self.send_command()
+        await self.send_command(was_off)
         self.async_write_ha_state()
 
     async def async_set_fan_mode(self, fan_mode):
@@ -359,7 +363,7 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
         else:
             await self.async_set_hvac_mode(self._operation_modes[1])
 
-    async def send_command(self):
+    async def send_command(self, was_off=False):
         async with self._temp_lock:
             try:
                 self._on_by_remote = False
@@ -371,6 +375,10 @@ class SmartIRClimate(ClimateEntity, RestoreEntity):
                 if operation_mode.lower() == HVACMode.OFF:
                     await self._controller.send(self._commands['off'])
                     return
+
+                if was_off and self._send_off_before_on:
+                    await self._controller.send(self._commands['off'])
+                    await asyncio.sleep(self._delay)
 
                 if 'on' in self._commands:
                     await self._controller.send(self._commands['on'])
