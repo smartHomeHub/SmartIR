@@ -268,3 +268,43 @@ class ClimateTests(HomeAssistantTest):
                 await self.hass.async_block_till_done()
                 self.assertEqual(commands[-1]["command"], ["b64:off-code"])
                 self.assertEqual(self.hass.states.get(entity.entity_id).state, "off")
+
+    async def test_send_off_before_on_only_when_turning_on(self):
+        profile_path = Path(__file__).resolve().parents[1] / "codes/climate/1027.json"
+        commands = []
+
+        @callback
+        def record_command(service):
+            commands.extend(service.data["command"])
+
+        self.hass.services.async_register("remote", "send_command", record_command)
+        for options, turn_on in (
+            ({}, ["b64:cool-code"]),
+            ({"send_off_before_on": True}, ["b64:off-code", "b64:cool-code"]),
+        ):
+            with self.subTest(options=options):
+                data = json.loads(profile_path.read_text())
+                fan_mode = data["fanModes"][0]
+                data["commands"]["off"] = "off-code"
+                data["commands"]["cool"][fan_mode]["22"] = "cool-code"
+                data["commands"]["cool"][fan_mode]["23"] = "warmer-code"
+                data["commands"]["heat"][fan_mode]["23"] = "heat-code"
+                config = PLATFORM_SCHEMA({
+                    "platform": "smartir",
+                    "device_code": 1027,
+                    "controller_data": "remote.test",
+                    "delay": 0.01,
+                    **options,
+                })
+                entity = SmartIRClimate(self.hass, config, data)
+                with patch.object(entity, "async_write_ha_state"):
+                    for action, expected in (
+                        (lambda: entity.async_set_temperature(temperature=22, hvac_mode="cool"), turn_on),
+                        (lambda: entity.async_set_temperature(temperature=23), ["b64:warmer-code"]),
+                        (lambda: entity.async_set_hvac_mode("heat"), ["b64:heat-code"]),
+                        (entity.async_turn_off, ["b64:off-code"]),
+                    ):
+                        commands.clear()
+                        await action()
+                        await self.hass.async_block_till_done()
+                        self.assertEqual(commands, expected)

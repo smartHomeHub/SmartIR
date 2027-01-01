@@ -19,6 +19,7 @@ _Please note that the device_code field only accepts positive numbers. The .json
 | `humidity_sensor` | string | optional | *entity_id* for a humidity sensor |
 | `power_sensor` | string | optional | *entity_id* for a sensor that monitors whether your device is actually `on` or `off`. This may be a power monitor sensor. (Accepts only on/off states) |
 | `power_sensor_restore_state` | boolean | optional | If `power_sensor` is set, and the device is likely to turn off and back on while still in the set mode (for instance, a minisplit cycling on and off while in heating or cooling mode), setting this to `true` will cause the climate state to update dynamically, following the state of the `power_sensor`. |
+| `send_off_before_on` | boolean | optional | Set this to `true` if your device ignores the settings code while it is off, and its `off` code also turns it on (a power toggle). When turning on from `off`, SmartIR then sends the `off` code first, waits for `delay`, and sends the settings. Other changes are not affected. SmartIR must know whether the device is on, so a `power_sensor` is recommended. The default is `false` |
 
 ## Example (using broadlink controller):
 Add a Broadlink RM device named "Bedroom" via config flow (read the [docs](https://www.home-assistant.io/integrations/broadlink/)).
