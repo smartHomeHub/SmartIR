@@ -24,11 +24,11 @@ DOMAIN = 'smartir'
 VERSION = '1.18.3'
 MANIFEST_URL = (
     "https://raw.githubusercontent.com/"
-    "smartHomeHub/SmartIR/{}/"
+    "tsaouste/SmartIR-Fujitsu-ARDB1/{}/"
     "custom_components/smartir/manifest.json")
 REMOTE_BASE_URL = (
     "https://raw.githubusercontent.com/"
-    "smartHomeHub/SmartIR/{}/"
+    "tsaouste/SmartIR-Fujitsu-ARDB1/{}/"
     "custom_components/smartir/")
 COMPONENT_ABS_DIR = os.path.dirname(
     os.path.abspath(__file__))
